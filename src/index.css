@@ -1,0 +1,130 @@
+@import '../stitch/design-tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+
+  color-scheme: light dark;
+  background-color: var(--color-surface);
+  color: var(--color-on-surface);
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  display: flex;
+  min-width: 320px;
+  min-height: 100vh;
+  background-color: var(--color-surface);
+  color: var(--color-on-surface);
+}
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+}
+
+/* Material Symbols Outlined Font */
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-surface-container-low);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-surface-container-high);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-surface-container-highest);
+}
+
+/* Focus visible styles for accessibility */
+*:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Button and interactive element base styles */
+button {
+  cursor: pointer;
+  font-family: inherit;
+}
+
+/* Font utilities */
+.font-headline {
+  font-family: var(--font-headline), Inter, sans-serif;
+}
+
+.font-body {
+  font-family: var(--font-body), Inter, sans-serif;
+}
+
+.font-label {
+  font-family: var(--font-label), Inter, sans-serif;
+}
+
+/* Light mode overrides */
+html:not(.dark) {
+  --color-surface: #f8f9ff;
+  --color-on-surface: #111c2d;
+  --color-surface-container: #eceef4;
+  --color-surface-container-high: #e1e3ea;
+  --color-surface-container-highest: #d6d8df;
+  --color-surface-container-low: #f2f4fa;
+  --color-surface-variant: #e1e3ea;
+  --color-on-surface-variant: #424754;
+  --color-primary: #005ac2;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #d8e2ff;
+  --color-on-primary-container: #001a42;
+  --color-secondary: #3c475a;
+  --color-on-secondary: #ffffff;
+  --color-secondary-container: #d8e3fb;
+  --color-on-secondary-container: #111c2d;
+  --color-tertiary: #006c4c;
+  --color-on-tertiary: #ffffff;
+  --color-tertiary-container: #6ffbbe;
+  --color-on-tertiary-container: #002113;
+  --color-error: #ba1a1a;
+  --color-on-error: #ffffff;
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #410002;
+  --color-outline: #74777f;
+  --color-outline-variant: #c4c6d0;
+  --color-background: #f8f9ff;
+}
