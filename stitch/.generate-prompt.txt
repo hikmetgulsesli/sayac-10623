@@ -1,0 +1,318 @@
+# Ürün Gereksinimleri Dokümanı (PRD)
+## Proje: sayac-10623 — Türkçe Basit Sayac Uygulaması
+
+---
+
+## 1. Genel Bakış
+
+**sayac-10623**, kullanıcıların günlük hayatta basit bir sayı saymalarını sağlayan minimal bir web uygulamasıdır. Üç temel işlev sunar: değer artırma, azaltma ve sıfırlama. Tüm arayüz Türkçe'dir ve tarayıcıda localStorage ile veri kalıcılığı sağlar. Uygulama erişilebilirlik standartlarına (WCAG 2.1 AA) uygun, mobil uyumlu ve hem açık hem koyu tema desteğine sahiptir.
+
+**Hedef kitle:** Günlük sayaç ihtiyacı olan herkes — öğrenciler, spor takipçileri, muhasebeciler, event organizatörleri, basit sayım işleri yapan profesyoneller. Teknik bilgi gerektirmez.
+
+---
+
+## 2. Hedefler
+
+1. **Kolay kullanım:** Kullanıcı tek dokunuşla/artışla sayıyı değiştirebilir. Karmaşık menü yok.
+2. **Hızlı yükleme:** Uygulama 2 saniyeden kısa sürede kullanıcıyla buluşur. Tek sayfa, minimal JS.
+3. **Erişilebilir tasarım:** WCAG 2.1 AA standartlarına tam uyum. Klavye navigasyonu, ekran okuyucu desteği, yüksek kontrast.
+4. **Mobil uyumlu:** 320px genişlikten 1920px'ye kadar tüm ekranlarda sorunsuz çalışır. Touch hedefleri minimum 44x44px.
+5. **Veri güvenliği:** localStorage sayesinde sayı değeri tarayıcıda kalıcı olarak saklanır; sayfa yenilense bile veri korunur.
+6. **Tema esnekliği:** Kullanıcı açık/koyu temayı tercihine göre seçebilir. Tercih tarayıcıda saklanır.
+
+---
+
+## 3. Tech Stack Detayı
+
+### Framework & Build
+- **Framework:** React 18.x — modern hooks API (useState, useEffect, useCallback)
+- **Build tool:** Vite 5.x — hızlı HMR, optimize edilmiş üretim build'leri
+- **Language:** TypeScript 5.x — tip güvenliği, sıfır runtime type hatası hedefi
+
+### Styling
+- **Approach:** Tailwind CSS 3.x — utility-first, responsive design, karanlık mod desteği için class strategy
+- **Color mode:** CSS class-based dark mode (`class` strategy), `dark:` variant kullanımı
+
+### State Management
+- **Local state:** React useState/useReducer — sayaç değeri ve tema durumu için
+- **Persistence:** localStorage API — sayı değeri ve son 5 history kaydı için
+- **Custom hooks:** useCounter (artır/azalt/sıfırla), useHistory (geçmiş takibi), useTheme (tema değişimi)
+
+### Routing
+- **Yok** — tek sayfa uygulama (SPA), routing gerektirmez
+
+### Storage
+- **localStorage:** Sayı değeri (`counterValue`), tema tercihi (`theme`), son 5 history (`historyArray`) — JSON stringfy/parse ile saklanır
+
+---
+
+## 4. Fonksiyonel Gereksinimler
+
+### 4.1 Sayaç Artırma
+- "+1" butonuna basıldığında sayı değeri 1 artar
+- Buton her zaman erişilebilir ve görünür durumda
+- Artırma işlemi anında localStorage'a yansır
+- Artırma sonrası sayaç değeri tarih damgasıyla history'ye eklenir (max 5 kayıt)
+
+### 4.2 Sayaç Azaltma
+- "-1" butonuna basıldığında sayı değeri 1 azalır
+- Negatif değerlere izin verilir (örn. -5 olabilir)
+- Azaltma işlemi anında localStorage'a yansır
+- Azaltma sonrası sayaç değeri tarih damgasıyla history'ye eklenir
+
+### 4.3 Sayaç Sıfırlama
+- "Sıfırla" butonu sayaç değerini 0'a getirir
+- Onay gerektirmez — doğrudan sıfırlar
+- Sıfırlama history'ye kaydedilmez (sıfırlama bir reset işlemidir, history'de tutulmaz)
+- localStorage'da counterValue = 0 olarak güncellenir
+
+### 4.4 History (Geçmiş)
+- Son 5 adım history olarak tutulur (en yenisi en üstte)
+- Her history kaydı: tarih/saat + sayaç değeri
+- History paneli daraltılabilir/genişletilebilir (toggle)
+- History temizlenemez — doğal FIFO (First In, First Out) ile çalışır
+
+### 4.5 Tema Değiştirme
+- Açık tema (varsayılan) ve koyu tema seçeneği
+- Tema geçişi butonu: "Açık ↔ Koyu" veya ikon bazlı (güneş/ay ikonu)
+- Seçilen tema localStorage'da saklanır ve sayfa yenilense korunur
+- Sistem tercihi (prefers-color-scheme) ile başlangıç tema seçimi yapılabilir
+
+### 4.6 Hata Mesajları (Türkçe)
+- localStorage kullanılamıyor: "Veriler kaydedilemiyor. Tarayıcı ayarlarınızı kontrol edin."
+- Beklenmeyen hata: "Bir sorun oluştu. Lütfen sayfayı yenileyin."
+- İşlem başarılı: "Sayı güncellendi" (toast/feedback olarak kısa bir süre gösterilir)
+
+---
+
+## 5. Veri Modeli
+
+### Entity: Counter
+```
+Counter {
+  value: number          // Mevcut sayaç değeri (tamsayı, negatif değer desteklenir)
+  updatedAt: ISO8601    // Son güncelleme tarihi
+}
+```
+
+### Entity: HistoryEntry
+```
+HistoryEntry {
+  value: number          // History kaydındaki sayaç değeri
+  timestamp: ISO8601     // Kaydın oluşturulma zamanı
+}
+```
+
+### Entity: ThemePreference
+```
+ThemePreference {
+  mode: 'light' | 'dark'  // Seçili tema
+}
+```
+
+### localStorage Keys
+| Key | Type | Açıklama |
+|-----|------|----------|
+| `sayac_value` | number | Mevcut sayaç değeri |
+| `sayac_history` | JSON array | Son 5 HistoryEntry (stringify edilmiş) |
+| `sayac_theme` | string | 'light' veya 'dark' |
+
+---
+
+## 6. UI/UX Gereksinimler
+
+### 6.1 Design System
+
+#### Aesthetic: Minimal & Functional
+Sade, berrak, odak noktası sayaç değerinde. Dekoratif öğe minimum. Beyaz alan kullanımı ön planda. Tüm dikkat sayaç değerine yönlendirilmeli.
+
+#### Renk Paleti
+
+**Açık Tema:**
+| Rol | Hex | Kullanım |
+|-----|-----|----------|
+| Primary | #2563EB | Butonlar, vurgular |
+| Primary Hover | #1D4ED8 | Buton hover durumu |
+| Secondary | #64748B | İkincil metin, ikonlar |
+| Background | #F8FAFC | Sayfa arka planı |
+| Surface | #FFFFFF | Kart, panel arka planı |
+| Text | #0F172A | Ana metin |
+| Text Muted | #64748B | İkincil metin, placeholder |
+| Border | #E2E8F0 | Çizgiler, ayırıcılar |
+| Success | #10B981 | Başarı feedback |
+| Error | #EF4444 | Hata durumları |
+| Warning | #F59E0B | Uyarı durumları |
+
+**Koyu Tema:**
+| Rol | Hex | Kullanım |
+|-----|-----|----------|
+| Primary | #3B82F6 | Butonlar, vurgular |
+| Primary Hover | #60A5FA | Buton hover durumu |
+| Secondary | #94A3B8 | İkincil metin, ikonlar |
+| Background | #0F172A | Sayfa arka planı |
+| Surface | #1E293B | Kart, panel arka planı |
+| Text | #F8FAFC | Ana metin |
+| Text Muted | #94A3B8 | İkincil metin, placeholder |
+| Border | #334155 | Çizgiler, ayırıcılar |
+| Success | #34D399 | Başarı feedback |
+| Error | #F87171 | Hata durumları |
+| Warning | #FBBF24 | Uyarı durumları |
+
+#### Tipografi
+- **Font:** Inter (Google Fonts) — modern, temiz, yüksek okunabilirlik
+- **Fallback:** system-ui, -apple-system, sans-serif
+- **Scale:**
+  - Display (sayı): 72px / 800 weight
+  - Heading: 24px / 600 weight
+  - Body: 16px / 400 weight
+  - Small: 14px / 400 weight
+
+#### Icon Library
+- **Lucide React** — temiz çizgili, 24px varsayılan
+- Kullanılacak ikonlar: Plus, Minus, RotateCcw (sıfırla), Sun, Moon, ChevronDown, ChevronUp, Clock
+
+#### Spacing Scale
+4px tabanlı: 4, 8, 12, 16, 24, 32, 48, 64px
+
+#### Border Radius
+- Buton: 8px
+- Kart: 12px
+- Input: 6px
+
+#### Shadows
+- Kart (surface): `0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06)`
+- Buton hover: `0 4px 6px rgba(0,0,0,0.1)`
+
+### 6.2 Layout & Structure
+
+```
+┌──────────────────────────────────────┐
+│  Header (Logo + Tema Toggle)         │
+├──────────────────────────────────────┤
+│                                      │
+│         ┌─────────────────┐          │
+│         │   SAYAÇ DEĞERİ  │          │
+│         │      123        │          │
+│         └─────────────────┘          │
+│                                      │
+│    [ -1 ]   [ Sıfırla ]   [ +1 ]     │
+│                                      │
+├──────────────────────────────────────┤
+│  History (son 5 kayıt)               │
+│  ▼ 12:34 - 123                       │
+│  ▼ 12:30 - 122                       │
+│  ▼ 12:28 - 121                       │
+└──────────────────────────────────────┘
+```
+
+- **Header:** Sol: uygulama adı "Sayaç", Sağ: tema toggle butonu
+- **Ana içerik:** Sayı değeri büyük ve merkezi, +/- ve sıfırla butonları yatay
+- **History:** Collapse/expand toggle ile göster/gizle
+
+### 6.3 Responsive Breakpoints
+- Mobile: 320px–639px — butonlar dikey stack, font küçük
+- Tablet: 640px–1023px — butonlar yatay, orta font
+- Desktop: 1024px+ — max-width: 480px container, ortalanmış
+
+---
+
+## 7. Non-Functional Requirements
+
+### 7.1 Performans
+- **İlk yükleme:** < 2 saniye (Lighthouse score > 90)
+- **TTI (Time to Interactive):** < 1.5 saniye
+- **Bundle size:** < 100KB gzipped (React + Vite + Tailwind)
+- **No network requests after initial load** — tamamen offline çalışabilir
+
+### 7.2 Erişilebilirlik (WCAG 2.1 AA)
+- Tüm interactive elementler klavye ile erişilebilir (Tab, Enter, Space)
+- Ekran okuyucu uyumlu: ARIA labels, role attributes, live regions
+- Kontrast oranı: metin ≥ 4.5:1, büyük metin ≥ 3:1
+- Focus visible: tüm interactive elementlerde net focus göstergesi
+- Touch hedefleri: minimum 44x44px
+- Semantic HTML: button, main, header, nav doğru kullanımı
+
+### 7.3 Tarayıcı Desteği
+- Chrome 90+, Firefox 88+, Safari 14+, Edge 90+
+- iOS Safari 14+, Android Chrome 90+
+- localStorage desteği zorunlu
+
+### 7.4 Progressive Web App (PWA)
+- Service worker ile offline çalışabilirlik
+- Web manifest ile ev ekranına eklenebilirlik
+- Install prompt gerekmez (opsiyonel)
+
+---
+
+## 8. Proje Yapısı
+
+```
+src/
+├── components/
+│   ├── CounterDisplay.tsx    # Büyük sayaç değeri gösterimi
+│   ├── CounterControls.tsx    # +/- ve Sıfırla butonları
+│   ├── HistoryList.tsx        # Son 5 kayıt listesi
+│   ├── ThemeToggle.tsx        # Tema değiştirme butonu
+│   └── Header.tsx             # Başlık ve tema toggle barı
+├── hooks/
+│   ├── useCounter.ts          # Counter state ve işlemleri
+│   ├── useHistory.ts          # History management
+│   └── useTheme.ts            # Tema state ve toggle
+├── types/
+│   └── index.ts               # TypeScript tipler
+├── utils/
+│   └── storage.ts             # localStorage wrapper
+├── App.tsx                    # Ana uygulama
+├── main.tsx                   # React entry point
+└── index.css                  # Tailwind base + custom styles
+```
+
+---
+
+## 9. window.app State
+
+```typescript
+window.app = {
+  state: 'idle' | 'loading' | 'error',
+  counter: {
+    value: number,
+    history: Array<{value: number, timestamp: string}>,
+    theme: 'light' | 'dark'
+  }
+}
+```
+
+---
+
+## 10. Ekranlar
+
+| # | Ekran Adı | Tür | Açıklama |
+|---|-----------|-----|----------|
+| 1 | Ana Sayfa | main | Sayaç değeri merkezi, +/- ve sıfırla butonları, history paneli |
+| 2 | History Panel | collapsible | Son 5 adımın listesi, toggle ile açılır/ kapanır |
+| 3 | Tema Değiştirme | inline action | Header'daki buton ile açık/koyu tema geçişi |
+
+---
+
+## 11. Test Senaryoları
+
+1. **Artırma:** +1 butonuna tıklama → sayaç 1 artar, history'ye eklenir
+2. **Azaltma:** -1 butonuna tıklama → sayaç 1 azalır, history'ye eklenir
+3. **Sıfırlama:** Sıfırla butonuna tıklama → sayaç 0 olur, history'ye eklenmez
+4. **Kalıcılık:** Sayfayı yenile → sayaç değeri ve history korunur
+5. **Tema:** Tema toggle → renkler değişir, tercih saklanır
+6. **History FIFO:** 6. işlem yapıldığında en eski kayıt silinir
+7. **Negatif değer:** Yeterince azaltınca negatif sayıya düşülür (örn. -5)
+8. **Klavye:** Tab ile navigasyon, Enter/Space ile buton tetikleme
+9. **Ekran okuyucu:** Value değiştiğinde announces
+
+Generate a SEPARATE screen design for EVERY page, view, modal, dialog, tab panel, and settings screen described in this PRD. Do NOT skip ANY screen — even if it seems minor.
+
+MANDATORY SCREENS:
+- If the PRD mentions "settings" or "ayarlar" → generate a Settings screen
+- If the PRD mentions tabs or bottom navigation → generate EACH tab view as a separate screen
+- If the PRD mentions modals (statistics, help, share, confirmation) → generate each as a separate screen
+- If the PRD mentions error states, empty states, loading states → generate those too
+- Generate at least as many screens as there are distinct views/pages/modals in the PRD
+
+All visible text must be in Turkish. Use a dark, modern theme.
